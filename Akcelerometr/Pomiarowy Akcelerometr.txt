@@ -1,0 +1,55 @@
+package com.example.czujniki;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import android.content.Context;
+import android.hardware.Sensor;
+import android.hardware.SensorEvent;
+import android.hardware.SensorEventListener;
+import android.hardware.SensorEventListener2;
+import android.hardware.SensorManager;
+import android.os.BatteryManager;
+import android.os.Bundle;
+import android.util.Log;
+
+import java.util.List;
+
+public class MainActivity extends AppCompatActivity {
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_main);
+
+        SensorManager mng = (SensorManager) getSystemService(Context.SENSOR_SERVICE);
+        Sensor s = mng.getDefaultSensor(Sensor.TYPE_ACCELEROMETER);
+
+        mng.registerListener(new SensorEventListener() {
+
+            float alpha = 0.01f;
+            float previous_value = 9.81f;
+
+            @Override
+            public void onSensorChanged(SensorEvent event) {
+                float modulus =
+                        event.values[0]*event.values[0] +
+                        event.values[1]*event.values[1] +
+                        event.values[2]*event.values[2];
+                modulus = (float) Math.sqrt(modulus);
+
+                float new_value = modulus * alpha + previous_value * (1.0f - alpha);
+                float hpf = new_value - previous_value;
+                previous_value = new_value;
+
+                String msg = String.format("X = %f, Y = %f, Z = %f, M = %f, LPF = %f, HPF = %f",
+                        event.values[0], event.values[1], event.values[2], modulus, new_value, hpf);
+                Log.i("[TEST]", msg);
+            }
+
+            @Override
+            public void onAccuracyChanged(Sensor sensor, int accuracy) {
+
+            }
+        }, s, SensorManager.SENSOR_DELAY_NORMAL);
+    }
+}
