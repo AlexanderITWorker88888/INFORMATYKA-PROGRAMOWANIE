@@ -1,0 +1,40 @@
+/**** Bity kontrolujace Hamminga ****/
+
+#include <stdio.h>
+#include <stdlib.h>
+#define M 8  // liczba bitow wiadomosci
+
+int parity_bits_number(int m) {
+    int i;
+
+    i = 0;
+    while (m + i > (int)pow(2, i) - 1)
+        i++;
+    return i;
+}
+int min(int a, int b) {
+    if(a < b)
+        return a;
+    else
+        return b;
+}
+int main() {
+    int i, j, k, m, n, p;
+    printf("***** Kodowanie Hamminga *****\n");
+    k = parity_bits_number(M);  // liczba bitow kontrolujacych
+    n = M + k;  // dlugosc kodu Hamminga
+    printf("\nLiczba bitow wiadomosci  = %d", M);
+    printf("\nLiczba bitow kontrolujacych = %d", k);
+    printf("\n\nNumery bitu kontrolujacego i bitow kontrolowanych:");
+    for (j = 0; j < k; j++) {
+        p = pow(2, j); // numer bitu kontrolujacego
+        printf("\n\n");
+        for (m = p; m <= n; m = m + 2*p) {
+           printf("      ");
+           for (i = m; i <= min(m + p - 1, n); i++)
+              printf("%d,", i);
+        }
+    }
+    printf("\n");
+    return 0;
+}

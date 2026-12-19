@@ -1,0 +1,109 @@
+/* Kody Hamminga wersja 2 */
+#include <stdio.h>
+#include <stdlib.h>
+#define M 8
+int min(int a, int b) {
+    if(a < b)
+        return a;
+    else
+        return b;
+}
+int main() {
+    int mes[M+1]={2,0,1,1,0,0,0,0,1},
+        code[2*M],
+        code_e[2*M],
+        code_r[2*M],
+        i, j, k, m, n, p, s;
+
+    printf("**** Kody Hamminga ****");
+    printf("\nLiczba bitow wiadomosci  = %d", M);
+
+//  Liczba bitow kontrolujacych (parzystosci albo nieparzystosci)
+    k = 0;
+    while ( M + k > (int)pow(2, k) - 1 )
+        k++;
+    printf("\nLiczba bitow kontrolujacych = %d", k);
+
+
+    printf("\nBity wiadomosci:\n");
+    for (i = 1; i <= M; i++)
+        printf("%4d", mes[i]);
+
+
+//  Wstepne wypelnienie bufora kodu Hamminga
+    n = M + k;  // dlugosc kodu Hamminga
+    for (i = 1; i <= n; i++)
+        code[i] = 2;
+
+    printf("\nUmieszczenie bitow wiadomosci w buforze kodu Hamminga:\n");
+    m = 1;
+    for (j = 0; j < k; j++) {
+        p = (int)pow(2, j);
+        for (i = p+1; i <= min(2*p-1, n); i++) {
+            code[i] = mes[m];
+            m++;
+        }
+    }
+    for (i = 1; i <= n; i++)
+        printf("%4d", code[i]);
+
+//  Obliczenie bit w kontrolujacych
+    printf("\n\nNumery bitu kontrolujacego i bitow kontrolowanych:");
+    for (j = 0; j < k; j++) {
+        p = (int)pow(2, j); // numer bitu kontrolujacego
+        printf("\n\n");
+        s = 0;
+        for (m = p; m <= n; m = m + 2*p) {
+           printf("      ");
+           for (i = m; i <= min(m + p - 1, n); i++) {
+              printf("%d,", i);
+              s = s + code[i];
+           }
+        }
+        code[p] = (s - code[p]) % 2;
+    }
+    printf("\n\nKod Hamminga:\n");
+    for (i = 1; i <= n; i++)
+        printf("%4d", code[i]);
+
+//  Wypelnienie bufora przeklamanego kodu Hamminga
+    for (i = 1; i <= n; i++)
+        code_e[i] = code[i];
+    i = 11;        // numer przeklamanego bitu
+    if ( i<1 || i>n) {
+        printf("\n\nBledny numer przeklamanego bitu!\n");
+        return 1;
+    }
+    code_e[i] = 1 - code_e[i];
+    printf("\nKod Hamminga przeklamany:\n");
+    for (i = 1; i <= n; i++)
+        printf("%4d", code_e[i]);
+    for (i = 1; i <= n; i++)
+        code_r[i] = code_e[i];
+
+//  Obliczenie bitow kontrolujacych dla przeklamanego kodu Hamminga
+    for (j = 0; j < k; j++) {
+        p = (int)pow(2, j);
+        s = 0;
+        for (m = p; m <= n; m = m + 2*p)
+          for (i = m; i <= min(m + p - 1, n); i++)
+              s = s + code_r[i];
+        code_r[p] = (s - code_r[p]) % 2;
+    }
+    printf("\nKod Hamminga kodu przeklamanego:\n");
+    for (i = 1; i <= n; i++)
+        printf("%4d", code_r[i]);
+
+    printf("\nRozniace sie bity kontrolujace:\n");
+    s = 0;
+    for (j = 0; j < k; j++) {
+        p = (int)pow(2, j);
+        if ((code_e[p] + code_r[p]) % 2) {
+           s = s + p;
+           printf("%4d", p);
+        }
+    }
+    printf("\nPrzeklamany bit ma numer: %3d\n", s);
+
+    return 0;
+}
