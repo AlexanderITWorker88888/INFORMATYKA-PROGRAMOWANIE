@@ -1,0 +1,112 @@
+Witaj, Aleksandrze,
+
+cieszę się, że udało się rozwiązać problem z VirtualBoxem. Teraz czeka
+Cię ponowne wykonanie zadania instalacyjnego Moodle. W załączniku do
+e-maila przesyłam polecenia wykorzystywane podczas instalacji systemu
+Moodle — sprawdziłem osobiście, działają na Twoim zainstalowanym
+systemie.
+
+Zapraszam na seminarium, podczas którego będziemy mogli przedyskutować
+zagadnienia związane z realizacją Twojej pracy.
+
+
+
+sudo apt-get update && sudo apt upgrade -y
+
+sudo apt-get install -y php8.3-fpm php8.3-cli php8.3-curl php8.3-zip
+php8.3-gd php8.3-xml php8.3-intl  php8.3-mbstring php8.3-xmlrpc
+php8.3-soap php8.3-bcmath php8.3-exif php8.3-ldap php8.3-mysql
+
+
+sudo apt install apache2 -y
+
+
+
+sudo apt-get install -y apache2 libapache2-mod-fcgid
+sudo systemctl daemon-reload
+
+
+sudo a2enmod proxy_fcgi setenvif rewrite
+sudo systemctl restart apache2
+sudo systemctl status apache2
+
+
+sudo mysql_secure_installation
+
+
+sudo mysql -u root -p
+CREATE DATABASE moodle DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER 'moodleuser'@'localhost' IDENTIFIED BY 'ZAQ!2wsx';
+GRANT ALL PRIVILEGES ON moodle.* TO 'moodleuser'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;
+
+
+mysql -u moodleuser -D moodle -p
+
+cd /var/www/html
+
+sudo rm index.html
+
+
+
+git clone https://github.com/moodle/moodle.git
+
+
+sudo cp moodle-latest-500.tgz /var/www/html
+cd /var/www/htmml
+sudo tar xzf moodle-latest-500.tgz
+sudo rm -f moodle-latest-500.tgz
+
+sudo chown -R www-data:www-data /var/www/html/moodle
+sudo chmod -R 755 /var/www/html/moodle
+
+sudo mkdir /var/moodledata
+sudo chown -R www-data:www-data /var/moodledata
+sudo chmod -R 755 /var/moodledata
+
+sudo nano /etc/apache2/sites-available/moodle.conf
+ DO TEGO PLIKU TRZEBA WKLEIC:
+<VirtualHost *:80>
+    ServerAdmin admin@example.com
+    DocumentRoot /var/www/html/moodle
+    ServerName praca-dyplomowa.wse.edu.pl
+
+    <Directory /var/www/html/moodle>
+        Options Indexes FollowSymLinks MultiViews
+        AllowOverride All
+        Require all granted
+    </Directory>
+
+    ErrorLog ${APACHE_LOG_DIR}/error.log
+    CustomLog ${APACHE_LOG_DIR}/access.log combined
+</VirtualHost>
+
+
+sudo systemctl daemon-reload
+
+sudo a2ensite moodle.conf
+sudo a2enmod rewrite
+sudo systemctl restart apache2
+
+
+
+cd /etc
+sudo nano hosts
+Dodac w trzecej linijce: 192.168.188.174 praca-dyplomowa.wse.edu.pl
+ping praca-dyplomowa.wse.edu.pl
+
+w przegladarce wpisz: praca-dyplomowa.wse.edu.pl/install.php
+
+sudo chmod -R 777 /var/www
+
+sudo nano /etc/php/8.3/apache2/php.ini
+usunac srednik pokazany na 's2'
+cd /var/www/html/moodle
+cd config.php
+zmienic tak jak na obrazie s3
+
+
+
+Pozdrawiam,
+MN.
